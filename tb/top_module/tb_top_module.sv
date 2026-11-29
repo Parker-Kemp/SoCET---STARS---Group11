@@ -16,7 +16,8 @@ module tb_top_module;
         .AS(AS),
         .MT(MT)
      ) DUT (
-        .uart_stuff (0),
+        .rx         (1'b1), // UART idle (this test loads memory directly)
+        .tx         (),
         .CLK        (CLK),
         .nRST       (nRST),
         .start_async(start),

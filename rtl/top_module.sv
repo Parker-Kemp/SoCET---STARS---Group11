@@ -2,9 +2,12 @@ module top_module
     import mem_pkg::*;
 #(
     parameter int AS = 8, // array side length
-    parameter int MT = 32 // max tiles per matrix side (32 * 8 = 256)
+    parameter int MT = 32, // max tiles per matrix side (32 * 8 = 256)
+    parameter int CLK_FREQ = 50000000, // board clock in Hz (DE2-115 = 50 MHz)
+    parameter int BAUD = 115200 // UART speed, must match the Python script
 ) (
-    input logic uart_stuff, // TODO: Parker hook up to UART as necessary
+    input logic rx, // UART line from the PC (idle high)
+    output logic tx, // UART line to the PC (idle high)
     input logic CLK, nRST, start_async,
     output logic fsm_done
 );
@@ -67,6 +70,26 @@ module top_module
     logic uc_done_load; // uart is done load
     logic uc_done_rb; // uart is done readback
 
+    // UART internal signals (Parker)
+    logic [7:0] uc_rx_data; // byte from uart_rx
+    logic uc_rx_valid; // 1-cycle pulse per received byte
+    logic uc_frame_error; // NOT USED (bad stop bit, byte dropped)
+    logic uc_tiles_m_valid; // 1-cycle pulse when tiles_m arrives (first header byte), starts a job
+    logic uc_tiles_n_valid; // NOT USED
+    logic uc_tiles_q_valid; // 1-cycle pulse when tiles_q arrives (last header byte)
+    logic signed [WORD_WIDTH_AB-1:0] uc_word_data; // finished A or B word from the loader
+    logic [ADDR_WIDTH-1:0] uc_word_addr; // where that word goes
+    logic uc_a_word_valid; // write uc_word_data into RAM A
+    logic uc_b_word_valid; // write uc_word_data into RAM B
+    logic uc_load_start; // loader: last B word written
+    logic [WORD_WIDTH_C-1:0] uc_cword; // c_sender -> word_to_byte
+    logic uc_cword_valid;
+    logic uc_cword_ready;
+    logic [$clog2(AS*4):0] uc_cword_nbytes;
+    logic [7:0] uc_tx_data; // word_to_byte -> uart_tx
+    logic uc_tx_valid;
+    logic uc_tx_ready;
+
     // TODO: systolic array signals (sa)
     logic signed [DATA_W-1:0] sa_a_row_in [AS];
     logic signed [DATA_W-1:0] sa_b_col_in [AS];
@@ -121,7 +144,7 @@ module top_module
     top_module_fsm top_module_fsm (
         .CLK                (CLK),
         .nRST               (nRST),
-        .start              (start),
+        .start              (start | uc_tiles_m_valid), // button OR first header byte from the PC
         .uart_done_load     (uc_done_load),
         .uart_done_readback (uc_done_rb),
         .compute_done       (ac_compute_done),
@@ -197,6 +220,17 @@ module top_module
         endcase
     end
 
+    // UART CONNECTIONS (Parker)
+    // the loader gives one address and one data bus, plus a write pulse for A or B
+    assign uc_addr_a = uc_word_addr;
+    assign uc_addr_b = uc_word_addr;
+    assign uc_data_a = uc_word_data;
+    assign uc_data_b = uc_word_data;
+    assign uc_wren_a = uc_a_word_valid;
+    assign uc_wren_b = uc_b_word_valid;
+    assign uc_valid_tiles = uc_tiles_q_valid; // all three counts are stable once the last one arrives
+    assign uc_done_load = uc_load_start; // last B word written -> FSM goes to COMPUTE
+
     // TILE REGISTERS
     always_ff @(posedge CLK, negedge nRST) begin : tiles_registers
         if (!nRST) begin
@@ -268,6 +302,89 @@ module top_module
         .b_col_in (sa_b_col_in),
         .c_out    (sa_c_out),
         .exit_flag(sa_exit_flag)
+    );
+
+    // UART RECEIVER: serial line -> bytes
+    uart_rx #(
+        .CLK_FREQ(CLK_FREQ),
+        .BAUD    (BAUD)
+    ) uart_rx (
+        .clk        (CLK),
+        .rst_n      (nRST),
+        .rx         (rx),
+        .data_out   (uc_rx_data),
+        .data_valid (uc_rx_valid),
+        .frame_error(uc_frame_error)
+    );
+
+    // UART LOADER: bytes -> tile counts + A/B words
+    uart_loader #(
+        .AS(AS),
+        .MT(MT)
+    ) uart_loader (
+        .clk          (CLK),
+        .rst_n        (nRST),
+        .rx_data      (uc_rx_data),
+        .rx_valid     (uc_rx_valid),
+        .tiles_m      (uc_tiles_m),
+        .tiles_n      (uc_tiles_n),
+        .tiles_q      (uc_tiles_q),
+        .tiles_m_valid(uc_tiles_m_valid),
+        .tiles_n_valid(uc_tiles_n_valid),
+        .tiles_q_valid(uc_tiles_q_valid),
+        .word_data    (uc_word_data),
+        .word_addr    (uc_word_addr),
+        .a_word_valid (uc_a_word_valid),
+        .b_word_valid (uc_b_word_valid),
+        .start        (uc_load_start)
+    );
+
+    // C SENDER: reads RAM C during READBACK, then sends the clock count
+    c_sender #(
+        .AS(AS),
+        .MT(MT)
+    ) c_sender (
+        .clk         (CLK),
+        .rst_n       (nRST),
+        .start       (fsm_start_uc_rb),
+        .tiles_m     (tiles_m),
+        .tiles_q     (tiles_q),
+        .cycle_count (clkc_count),
+        .done        (uc_done_rb),
+        .rd_addr     (uc_addr_c),
+        .rd_data     (uc_data_c),
+        .cword       (uc_cword),
+        .cword_valid (uc_cword_valid),
+        .cword_nbytes(uc_cword_nbytes),
+        .cword_ready (uc_cword_ready)
+    );
+
+    // WORD TO BYTE: one C word -> bytes for uart_tx
+    word_to_byte #(
+        .AS(AS)
+    ) word_to_byte (
+        .clk         (CLK),
+        .rst_n       (nRST),
+        .cword       (uc_cword),
+        .cword_valid (uc_cword_valid),
+        .cword_nbytes(uc_cword_nbytes),
+        .cword_ready (uc_cword_ready),
+        .tx_data     (uc_tx_data),
+        .tx_valid    (uc_tx_valid),
+        .tx_ready    (uc_tx_ready)
+    );
+
+    // UART TRANSMITTER: bytes -> serial line
+    uart_tx #(
+        .CLK_FREQ(CLK_FREQ),
+        .BAUD    (BAUD)
+    ) uart_tx (
+        .clk     (CLK),
+        .rst_n   (nRST),
+        .data_in (uc_tx_data),
+        .tx_valid(uc_tx_valid),
+        .tx_ready(uc_tx_ready),
+        .tx      (tx)
     );
 
     // CLK COUNTER USED FOR BENCHMARKS

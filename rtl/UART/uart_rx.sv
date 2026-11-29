@@ -60,7 +60,7 @@ module uart_rx #(
       data_valid  <= 1'b0;
       frame_error <= 1'b0;
 
-      case (state)
+      casez (state)
         IDLE: begin
           clk_cnt <= '0;
           bit_idx <= '0;

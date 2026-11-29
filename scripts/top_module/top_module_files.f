@@ -16,3 +16,8 @@ rtl/addr_controller/feeder/feeder_controller.sv
 rtl/addr_controller/feeder/feeder_fsm.sv
 rtl/addr_controller/writer/writer_controller.sv
 rtl/addr_controller/writer/writer_fsm.sv
+rtl/UART/uart_rx.sv
+rtl/UART/uart_tx.sv
+rtl/UART/uart_loader.sv
+rtl/UART/c_sender.sv
+rtl/UART/word_to_byte.sv

@@ -4,6 +4,8 @@
 // Order: value 0 first, and each value is sent LSB
 //
 //   in:  a word is taken on a cycle where cword_valid and cword_ready are both 1
+//        cword_nbytes says how many bytes of that word to send (AS*4 for a C word,
+//        2 for the clock-cycle count that goes after the last C word)
 //   out: a byte is taken on a cycle where tx_valid and tx_ready are both 1
 
 module word_to_byte #(
@@ -15,6 +17,7 @@ module word_to_byte #(
   //word in from RAM C
   input  logic signed [AS-1:0][31:0] cword,     //value 0 in bits [31:0]
   input  logic                       cword_valid,
+  input  logic [$clog2(AS*4):0]      cword_nbytes, //how many bytes of cword to send
   output logic                       cword_ready, //idle, can take a new word
 
   //bytes out to tx hardware mod
@@ -29,6 +32,7 @@ module word_to_byte #(
   logic [AS*32-1:0] word_reg;          //the word being sent
   logic [IDX_W-1:0] byte_idx;          //which byte is on tx_data
   logic             busy;              //high when sending a word (busy)
+  logic [IDX_W-1:0] last_idx;          //index of the last byte to send for this word
 
   assign cword_ready = !busy;
   assign tx_valid    = busy;
@@ -39,14 +43,16 @@ module word_to_byte #(
       word_reg <= '0;
       byte_idx <= '0;
       busy     <= 1'b0;
+      last_idx <= '0;
     end else if (!busy) begin
       if (cword_valid) begin       //takes a new word
         word_reg <= cword;
         byte_idx <= '0;
         busy     <= 1'b1;
+        last_idx <= IDX_W'(cword_nbytes - 1'b1);
       end
     end else if (tx_ready) begin          //uart_tx took the current byte
-      if (byte_idx == IDX_W'(NUM_BYTES - 1)) begin
+      if (byte_idx == last_idx) begin
         busy <= 1'b0;              //whole word sent
       end else begin
         byte_idx <= byte_idx + 1'b1;
