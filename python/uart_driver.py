@@ -5,6 +5,7 @@ Sends two matrices to the FPGA, read result back, compares it with Numpy baselin
 
 PC to FPGA:  tiles_m, tiles_n, tiles_q (1 byte each), then A words, then B words
 FPGA to PC:  C words, each value a signed INT32 sent LSB
+            then the compute clock count, 2 bytes unsigned, LSB first
 
 Run from the repo's top folder (VS Code terminal):
     python -m serial.tools.list_ports                      #find the board's COM port
@@ -18,7 +19,9 @@ import serial
 
 AS = 8 #array side length, must match hardware Rx/Tx
 MAX = 256 #largest matrix side the FPGA memory holds
-MIN_TILES_N = 2 #workaround for the tiles_n = 1 hardware bug, set to 1 once fixed
+MIN_TILES_N = 1 #tiles_n = 1 hardware bug is fixed, so no extra padding needed
+CLK_FREQ = 50_000_000 #DE2-115 board clock in Hz, used to turn clock count into time
+COUNT_BYTES = 2 #clock counter in top_module is 16 bits = 2 bytes
 
 
 def ceil_div(a, b): #division op that rounds up
@@ -115,19 +118,29 @@ def main():
     fpga_start = time.perf_counter()
     ser.write(message)
     raw = read_exactly(ser, c_bytes)
+    count_raw = read_exactly(ser, COUNT_BYTES) #clock count comes right after C
     fpga_time = time.perf_counter() - fpga_start
     ser.close()
 
     C_fpga = unpack_c(raw, tiles, m, q)
+    clocks = int.from_bytes(count_raw, "little", signed=False) #compute clock cycles on the board
+    compute_time = clocks / CLK_FREQ #seconds
+
+    #16 bit counter wraps past 65535, expected cycles is about tiles_m * tiles_n * tiles_q * AS
+    expected_clocks = tiles[0] * tiles[1] * tiles[2] * AS
+    count_wrapped = expected_clocks > 2**(8 * COUNT_BYTES) - 1
 
     #Print results
     wrong = int(np.count_nonzero(C_fpga != C_pc))
 
     print(f"A {m}x{n} @ B {n}x{q}   tiles {tiles}")
-    print(f"sent {len(message)} bytes, received {len(raw)} bytes")
+    print(f"sent {len(message)} bytes, received {len(raw) + len(count_raw)} bytes")
     print(f"wrong values: {wrong} of {C_pc.size}")
     print(f"PC (NumPy) time:     {pc_time * 1000:.3f} ms")
     print(f"FPGA round-trip time: {fpga_time * 1000:.1f} ms (includes UART transfer)")
+    print(f"FPGA compute clocks:  {clocks} ({compute_time * 1e6:.2f} us at {CLK_FREQ // 1_000_000} MHz)")
+    if count_wrapped:
+        print(f"  WARNING: about {expected_clocks} clocks expected, the 16 bit counter wrapped, so this count is wrong")
 
 
 if __name__ == "__main__":
