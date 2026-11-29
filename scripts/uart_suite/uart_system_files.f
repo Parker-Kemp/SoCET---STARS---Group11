@@ -1,4 +1,4 @@
-tb/uart_system/tb_uart_system.sv
+tb/top_module/tb_uart_system.sv
 rtl/mem_pkg.sv
 rtl/top_module_fsm.sv
 rtl/top_module.sv
