@@ -18,8 +18,8 @@ import torch.nn as nn
 from sklearn.datasets import load_digits
 from sklearn.model_selection import train_test_split
 
-HIDDEN = 32 #hidden layer size, 32 = 4 tiles (64 = 8 tiles also fits nicely)
-EPOCHS = 300 #training passes over the whole training set
+HIDDEN = 64 #hidden layer size, 32 = 4 tiles (64 = 8 tiles also fits nicely)
+EPOCHS = 600 #training passes over the whole training set
 LEARNING_RATE = 0.01
 SEED = 0 #fixed so every run trains the same model
 WEIGHTS_FILE = "python/mlp_weights.npz"
