@@ -1829,7 +1829,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="wwWfHqJuKcyRjoQWIQCE" name="writer_full_nov13">
-    <mxGraphModel dx="2628" dy="902" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="3270" dy="1228" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -1947,7 +1947,7 @@
           <mxGeometry height="30" width="190" x="330" y="10" as="geometry" />
         </mxCell>
         <mxCell id="uEcrAJHdeSZOf4hXv5b5-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Writer Module RTL" vertex="1">
-          <mxGeometry height="60" width="255" x="297" y="470" as="geometry" />
+          <mxGeometry height="60" width="255" x="297" y="500" as="geometry" />
         </mxCell>
         <mxCell id="uEcrAJHdeSZOf4hXv5b5-2" connectable="0" parent="1" style="group" value="" vertex="1">
           <mxGeometry height="150" width="100" x="265" y="929.04" as="geometry" />
@@ -2283,7 +2283,7 @@
     </mxGraphModel>
   </diagram>
   <diagram id="yU2wD8wWJG5-IgYDzfjS" name="addr_controller_full_nov13">
-    <mxGraphModel dx="1476" dy="749" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="923" dy="468" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -2371,7 +2371,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="pdKTOWW0izaYEDtRyspo-1" connectable="0" parent="NUoY2xfm7t5CWs623-iX-16" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;wdone,&amp;nbsp;&lt;br&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;[ADDR_WIDTH - 1: 0] addr_c,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;writer_wren&lt;/div&gt;" vertex="1">
+        <mxCell id="pdKTOWW0izaYEDtRyspo-1" connectable="0" parent="NUoY2xfm7t5CWs623-iX-16" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];inheritText=1;defaultLabelBackgroundColor=page;" value="&lt;div&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;wdone,&amp;nbsp;&lt;br&gt;&lt;/span&gt;&lt;div&gt;&lt;span style=&quot;background-color: transparent;&quot;&gt;[ADDR_WIDTH - 1: 0] addr_c,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;writer_wren,&lt;/div&gt;&lt;div&gt;[7:0] row_cnt&lt;/div&gt;" vertex="1">
           <mxGeometry relative="1" x="-0.6987" as="geometry">
             <mxPoint x="32" as="offset" />
           </mxGeometry>

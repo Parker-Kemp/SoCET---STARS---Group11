@@ -18,8 +18,7 @@ import serial
 
 AS = 8 #array side length, must match hardware Rx/Tx
 MAX = 256 #largest matrix side the FPGA memory holds
-MIN_TILES_N = 2 #workaround for the tiles_n = 1 hardware bug, set to 1 once fixed
-
+MIN_TILES_N = 1 #workaround for the tiles_n = 1 hardware bug, set to 1 once fixed
 
 def ceil_div(a, b): #division op that rounds up
     return (a + b - 1) // b
