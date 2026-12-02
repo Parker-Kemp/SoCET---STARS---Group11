@@ -46,7 +46,7 @@ module uart_tx #(
       shift_reg <= '0;
       tx        <= 1'b1;  //UART idles high
     end else begin
-      case (state)
+      casez (state)
         IDLE: begin
           tx      <= 1'b1;
           clk_cnt <= '0;

@@ -1,0 +1,7 @@
+verilator --binary --timing --trace -Wall -Wno-fatal --top-module tb_uart_system -f scripts/uart_suite/uart_system_files.f
+
+// VERILATOR SEED FOR RANDOM TESTS
+./obj_dir/Vtb_uart_system +verilator+seed+$RANDOM
+
+// OTHERWISE USE
+./obj_dir/Vtb_uart_system

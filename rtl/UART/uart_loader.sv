@@ -93,7 +93,7 @@ module uart_loader #(
       b_word_valid  <= 1'b0;
       start         <= 1'b0;
 
-      case (state)
+      casez (state)
         GET_M: if (rx_valid) begin
           tiles_m       <= TILE_W'(rx_data);
           tiles_m_valid <= 1'b1;
