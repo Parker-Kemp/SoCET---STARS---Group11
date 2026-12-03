@@ -20,4 +20,4 @@ obj_dir/
 fpga/db/
 fpga/incremental_db/
 fpga/output_files/
-fpga/*.qws
+fpga/*.qws'nfpga/simulation/
