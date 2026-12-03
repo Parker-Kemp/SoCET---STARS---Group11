@@ -43,29 +43,6 @@ set_global_assignment -name TOP_LEVEL_ENTITY top_module
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 25.1STD.0
 set_global_assignment -name PROJECT_CREATION_TIME_DATE "10:50:02  DECEMBER 03, 2026"
 set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/counter_modules/warp_counter.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/counter_modules/flex_counter.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array/systolic_array.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array/shift_reg.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array/array_grid.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array/pe_cell.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/memory/multi_block_ram.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/memory/inf_memory_array.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/writer/writer_fsm.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/writer/writer_controller.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/feeder/feeder_fsm.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/feeder/feeder_controller.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/compute_addr.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/addr_controller.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/word_to_byte.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/uart_tx.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/uart_rx.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/uart_loader.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/c_sender.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/two_ff_synchronizer.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/top_module_fsm.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mem_pkg.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/top_module.sv
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
 set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
@@ -94,3 +71,29 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to tx
 set_instance_assignment -name IO_STANDARD "2.5 V" -to nRST
 set_instance_assignment -name IO_STANDARD "2.5 V" -to start_async
 set_instance_assignment -name IO_STANDARD "2.5 V" -to fsm_done
+set_global_assignment -name SDC_FILE top_module.sdc
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/counter_modules/warp_counter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/counter_modules/flex_counter.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array/systolic_array.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array/shift_reg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array/array_grid.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/systolic_array/pe_cell.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/memory/multi_block_ram.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/memory/inf_memory_array.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/writer/writer_fsm.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/writer/writer_controller.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/feeder/feeder_fsm.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/feeder/feeder_controller.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/compute_addr.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/addr_controller/addr_controller.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/word_to_byte.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/uart_tx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/uart_rx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/uart_loader.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/UART/c_sender.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/two_ff_synchronizer.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/top_module_fsm.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mem_pkg.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/top_module.sv
+set_global_assignment -name POWER_PRESET_COOLING_SOLUTION "23 MM HEAT SINK WITH 200 LFPM AIRFLOW"
+set_global_assignment -name POWER_BOARD_THERMAL_MODEL "NONE (CONSERVATIVE)"
