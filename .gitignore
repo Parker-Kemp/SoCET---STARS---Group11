@@ -15,6 +15,9 @@ results/csv_records/
 # OS and editor files
 .DS_Store
 .vscode/
-
 teroshdl-project.yml
 obj_dir/
+fpga/db/
+fpga/incremental_db/
+fpga/output_files/
+fpga/*.qws
