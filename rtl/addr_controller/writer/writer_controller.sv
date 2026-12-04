@@ -38,17 +38,20 @@ module writer_controller #(
     );
 
     // COUNTERS 
-    for (genvar i = 0; i < 3; i++) begin : counters
-        warp_counter #(.NUM_CNT_BITS(8)) counter (
-            .clk          (CLK),
-            .n_rst        (nRST),
-            .clear        (clear), // one shared clear
-            .count_enable (enable[i]),
-            .rollover_val (rollover_val[i]),
-            .count_out    (count[i]),
-            .rollover_flag(rollover_flag[i])
-        );
-    end
+    genvar i;
+    generate
+        for (i = 0; i < 3; i++) begin : counters
+            warp_counter #(.NUM_CNT_BITS(8)) counter (
+                .clk          (CLK),
+                .n_rst        (nRST),
+                .clear        (clear), // one shared clear
+                .count_enable (enable[i]),
+                .rollover_val (rollover_val[i]),
+                .count_out    (count[i]),
+                .rollover_flag(rollover_flag[i])
+            );
+        end
+    endgenerate
     
     // COUNTER CONTROL
     always_comb begin : counter_control_logic

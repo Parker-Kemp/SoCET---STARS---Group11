@@ -17,7 +17,7 @@ module systolic_array #(
 
     genvar i; // r or c. 
     generate
-        for (i = 0; i < AS; i++) begin
+        for (i = 0; i < AS; i++) begin : skew
             // SHIFT REGISTERS FOR A
             shift_reg #(
                 .WIDTH(DATA_W),
