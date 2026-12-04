@@ -41,3 +41,20 @@ manim-slides convert Tiling Tiling.pptx --to pptx
 ```
 
 `SLIDES=1` turns every `self.stage()` into a pause point. Without it the scenes render as plain videos.
+
+## Parts 1 and 2 (Dec 2026)
+
+Same 3Blue1Brown look as the other scenes (`common.py`). In part 2, A = light blue, B = green, C = gold, matching part 4, and the matrices are the same ones as `part4_systolic.py`, so C[0][0] = 5 in both.
+
+| File | Scene | Slides (one click each) |
+| --- | --- | --- |
+| `part1_intro.py` | `Intro` | title and all three of us (one slide) |
+| `part2_overview.py` | `Overview` | how matrix multiplication works, where it shows up, what we built, one job start to finish (LOAD → COMPUTE → READBACK) |
+
+```bash
+SLIDES=1 manim -qh part1_intro.py Intro
+SLIDES=1 manim -qh part2_overview.py Overview
+manim-slides convert Intro Overview "renders/Parts 1-2.pptx" --to pptx
+```
+
+`theme.py` and the Inter fonts in `fonts/` are from a dropped design and no scene uses them.
