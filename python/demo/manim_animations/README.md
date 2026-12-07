@@ -58,3 +58,39 @@ manim-slides convert Intro Overview "renders/Parts 1-2.pptx" --to pptx
 ```
 
 `theme.py` and the Inter fonts in `fonts/` are from a dropped design and no scene uses them.
+
+## Part 3: the systolic array (Dec 2026)
+
+Same look as parts 1 and 2. Barry presents it; it ends by handing off to the tiling controller.
+
+| File | Scene | Slides (one click each) |
+| --- | --- | --- |
+| `part3_systolic.py` | `Systolic` | 13: the grid, one cell (running_sum on out_reg), four cycles, the next flag, array_grid.sv loops, one 8×8 multiply (staircase, first cycle, full run, busy chart), staggering (memory, shift registers, shift_reg.sv), hand-off |
+
+The code on screen is read straight from `rtl/systolic_array/*.sv`, so it follows any RTL change.
+
+```bash
+SLIDES=1 manim -qh part3_systolic.py Systolic
+manim-slides convert Systolic "renders/Part 3 systolic.pptx" --to pptx
+```
+
+## Part 4: the tiling controller (Dec 2026)
+
+Same look as parts 1 to 3. Eitan presents it, right after Barry's part 3; it ends by handing off to UART.
+
+| File | Scene | Slides (one click each) |
+| --- | --- | --- |
+| `part4_tiling_controller.py` | `TilingController` | 14: one tile at a time vs back to back, tiles (A 16×24 · B 24×16) in three stops (sliced, first C tile, the rest), the formula + ⌈n/8⌉ trick, the flag wave (2), catching exit_flag, one flag behind, feeder + writer diagrams, COMPUTE layout, run to C tile 0 saved, run to wdone, busy chart + hand-off to UART |
+
+The array simulation is a timing model of the RTL (flag every tiles_n × 8 cycles, FLUSH flag at the end,
+exit_flag from cell (7,7), writer IDLE → WAIT → ROW_COPY). It leaves out the one-cycle memory read delay,
+so its cycle numbers are the model's, not a waveform's. The diagrams slide reads
+`diagrams/addr_controller/*_nov13.drawio.png`, so re-exporting those updates the slide.
+
+```bash
+SLIDES=1 manim -qh part4_tiling_controller.py TilingController
+manim-slides convert TilingController "renders/Part 4 tiling controller.pptx" --to pptx
+```
+
+If the diagrams slide fails with `ValueError: Invalid mode for data type`, that's a Pillow 13 bug with
+manim's image rendering: `pip install "pillow<11.3"` fixes it.

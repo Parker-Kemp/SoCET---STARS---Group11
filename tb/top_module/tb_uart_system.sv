@@ -184,9 +184,11 @@ module tb_uart_system;
             end
         end
 
-        receive_byte(b0); // clock count, low byte
-        receive_byte(b1); // clock count, high byte
-        clks = 32'({b1, b0});
+        receive_byte(b0); // clock count, 0 byte
+        receive_byte(b1); // clock count, 1 byte
+        receive_byte(b2); // clock count, 2 byte
+        receive_byte(b3); // clock count, 3 byte
+        clks = 32'({b3, b2, b1, b0});
 
         for (int r = 0; r < tiles_m*AS; r++) begin
             $fwrite(folder_dir_c, "%0d", t);
@@ -213,9 +215,9 @@ module tb_uart_system;
 
         // REVIEW: Change these here for different tests with different tile sizes.
         // bigger tiles = longer sim (every byte goes through the UART)
-        tiles_m = 3;
-        tiles_n = 2;
-        tiles_q = 4;
+        tiles_m = 32;
+        tiles_n = 32;
+        tiles_q = 32;
         // tiles_m = $urandom_range(MT, 1);
         // tiles_n = $urandom_range(MT, 1);
         // tiles_q = $urandom_range(MT, 1);

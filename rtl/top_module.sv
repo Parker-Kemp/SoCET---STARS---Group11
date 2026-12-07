@@ -107,7 +107,7 @@ module top_module
     logic [7:0] ac_k_cnt_d;
 
     // CLK counter signals
-    logic [15:0] clkc_count;
+    logic [31:0] clkc_count;
     logic clkc_rollover_flag; // NOT USED
 
     // SYNCHRONIZER FOR START SIGNAL
@@ -386,7 +386,7 @@ module top_module
 
     // CLK COUNTER USED FOR BENCHMARKS
     warp_counter #(
-        .NUM_CNT_BITS(16) // 2 bytes for UART
+        .NUM_CNT_BITS(32) // 2 bytes for UART
     ) clk_cycle_counter (
         .clk          (CLK),
         .n_rst        (nRST),
