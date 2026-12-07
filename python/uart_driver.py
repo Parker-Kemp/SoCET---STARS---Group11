@@ -13,6 +13,7 @@ Run from the repo's top folder (VS Code terminal):
 """
 
 import argparse
+import os
 import time
 import numpy as np
 import serial   
@@ -84,10 +85,61 @@ def read_exactly(ser, count): #reads until count bytes are received
     return bytes(data)
 
 
+#terminal colors (ANSI codes, work in the VS Code terminal and Windows Terminal)
+BLUE = "\033[96m"
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+RED = "\033[91m"
+GREY = "\033[90m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+SHOW_MAX = 8 #show at most this many rows and columns of each matrix
+
+
+def print_matrix(name, M, color, check=None):
+    """Print a matrix (or its top-left SHOW_MAX x SHOW_MAX corner) in color.
+    If check is given, values that match it are yellow and wrong ones are red."""
+    rows, cols = M.shape
+    show_rows = min(rows, SHOW_MAX)
+    show_cols = min(cols, SHOW_MAX)
+
+    #column width = widest number shown, plus a space
+    width = 0
+    for r in range(show_rows):
+        for c in range(show_cols):
+            width = max(width, len(str(int(M[r, c]))))
+    width += 1
+
+    note = ""
+    if rows > SHOW_MAX or cols > SHOW_MAX:
+        note = f"  (top-left {show_rows}x{show_cols} corner)"
+    print(f"{BOLD}{color}{name}{RESET} {GREY}{rows}x{cols}{note}{RESET}")
+
+    for r in range(show_rows):
+        line = "  ["
+        for c in range(show_cols):
+            value = int(M[r, c])
+            if check is None:
+                value_color = color
+            elif value == int(check[r, c]):
+                value_color = YELLOW
+            else:
+                value_color = RED
+            line += f"{value_color}{value:>{width}}{RESET}"
+        if cols > SHOW_MAX:
+            line += f"{GREY}  ...{RESET}"
+        line += " ]"
+        print(line)
+    if rows > SHOW_MAX:
+        print(f"  {GREY}...{RESET}")
+    print()
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", required=True, help="e.g. COM5")
     parser.add_argument("--baud", type=int, default=115200)
+    parser.add_argument("--hide", action="store_true", help="don't print the matrices")
     parser.add_argument("--size", type=int, nargs=3, default=[16, 16, 16],
                         metavar=("M", "N", "Q"), help="A is MxN, B is NxQ")
     args = parser.parse_args()
@@ -132,9 +184,20 @@ def main():
     #Print results
     wrong = int(np.count_nonzero(C_fpga != C_pc))
 
+    if not args.hide:
+        if os.name == "nt":
+            os.system("") #turns on color codes in older Windows terminals
+        print()
+        print_matrix("A", A, BLUE)
+        print_matrix("B", B, GREEN)
+        print_matrix("C from FPGA", C_fpga, YELLOW, check=C_pc)
+        print(f"{GREY}yellow = matches NumPy, red = wrong (same colors as the slides: A blue, B green, C yellow){RESET}")
+        print()
+
     print(f"A {m}x{n} @ B {n}x{q}   tiles {tiles}")
     print(f"sent {len(message)} bytes, received {len(raw) + len(count_raw)} bytes")
-    print(f"wrong values: {wrong} of {C_pc.size}")
+    result_color = GREEN if wrong == 0 else RED
+    print(f"wrong values: {result_color}{BOLD}{wrong}{RESET} of {C_pc.size}")
     print(f"PC (NumPy) time:     {pc_time * 1000:.3f} ms")
     print(f"FPGA round-trip time: {fpga_time * 1000:.1f} ms (includes UART transfer)")
     print(f"FPGA compute clocks:  {clocks} ({compute_time * 1e6:.2f} us at {CLK_FREQ // 1_000_000} MHz)")
