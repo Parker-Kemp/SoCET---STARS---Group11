@@ -1,13 +1,13 @@
 // c_sender.sv
 //
 // Reads the results out of RAM C and hands them to word_to_byte, then sends
-// the 2-byte clock-cycle count. Mirror image of uart_loader:
+// the 4-byte clock-cycle count. Mirror image of uart_loader:
 //   uart_loader: counter picks WHERE each incoming word is WRITTEN
 //   c_sender:    counter picks WHERE each outgoing word is READ from
 //
 // Bytes sent back to the PC for one job:
 //   C words: tiles_m * tiles_q * AS   (AS*4 bytes each, value 0 first, LSB first)
-//   cycle count: 2 bytes, LSB first
+//   cycle count: 4 bytes, LSB first
 //
 // RAM C has a 1-cycle read delay: put an address out, the word comes back
 // after the next clock edge. That is why there is a READ state before SEND.
@@ -28,7 +28,7 @@ module c_sender #(
   // from the top module
   input  logic              start,             // high during READBACK
   input  logic [TILE_W-1:0] tiles_m, tiles_q,  // from the tile registers
-  input  logic [15:0]       cycle_count,       // compute clock cycles (counter in top_module)
+  input  logic [31:0]       cycle_count,       // compute clock cycles (counter in top_module)
   output logic              done,              // 1-cycle pulse when everything is handed off
 
   // RAM C read port
@@ -46,7 +46,7 @@ module c_sender #(
     IDLE,    // waiting for start
     READ,    // address is out; RAM C returns the word after this clock edge
     SEND,    // word is ready; wait until word_to_byte takes it
-    COUNT,   // all C words taken; hand over the cycle count (2 bytes)
+    COUNT,   // all C words taken; hand over the cycle count (4 bytes)
     FLUSH,   // wait until word_to_byte has passed every byte to uart_tx
     FINISH   // pulse done, then wait for start to drop
   } state_t;
@@ -68,9 +68,9 @@ module c_sender #(
         cword_valid = 1'b1;
       end
       COUNT: begin
-        cword        = {{(AS*32-16){1'b0}}, cycle_count}; // count in the lowest 2 bytes
+        cword        = {{(AS*32-32){1'b0}}, cycle_count}; // count in the lowest 4 bytes
         cword_valid  = 1'b1;
-        cword_nbytes = ($clog2(AS*4)+1)'(2);
+        cword_nbytes = ($clog2(AS*4)+1)'(4);
       end
       default: begin end
     endcase

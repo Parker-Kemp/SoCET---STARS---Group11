@@ -21,8 +21,7 @@ AS = 8 #array side length, must match hardware Rx/Tx
 MAX = 256 #largest matrix side the FPGA memory holds
 MIN_TILES_N = 1 #tiles_n = 1 hardware bug is fixed, so no extra padding needed
 CLK_FREQ = 50_000_000 #DE2-115 board clock in Hz, used to turn clock count into time
-COUNT_BYTES = 2 #clock counter in top_module is 16 bits = 2 bytes
-
+COUNT_BYTES = 4 #clock counter in top_module is 32 bits = 4 bytes
 
 def ceil_div(a, b): #division op that rounds up
     return (a + b - 1) // b

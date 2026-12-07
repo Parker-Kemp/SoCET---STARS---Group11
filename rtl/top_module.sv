@@ -46,14 +46,12 @@ module top_module
 
     // FSM signals (fsm)
     logic fsm_start_compute;
-    logic fsm_uc_memen; // fsm enables uart to access memory (mem-enable: memen): 1 - uart access | 0 - compute acess
-    logic fsm_start_uc_load; // TODO: each stage of uart gets both a start input and done output
-    logic fsm_start_uc_rb; // TODO: THIS CONNECTS TO UART
+    logic fsm_start_uc_load;
+    logic fsm_start_uc_rb;
     logic fsm_clkc_enable;
     logic fsm_clkc_clear;
     mem_owner_t fsm_mem_owner;
 
-    // TODO: UART SIGNALS (uc) (PARKER) - fix up the signals here because its a mess
     // tile signals out of UART
     logic [TILE_W-1:0] uc_tiles_m; // 6 bits because MT = 32 and we need to hold 32 itself
     logic [TILE_W-1:0] uc_tiles_n;
@@ -64,9 +62,9 @@ module top_module
     logic signed [WORD_WIDTH_AB-1:0] uc_data_a;
     logic signed [WORD_WIDTH_AB-1:0] uc_data_b; 
     logic signed [WORD_WIDTH_C-1:0] uc_data_c; 
-    logic uc_wren_a; // TODO: write enable for a and b for memory
+    logic uc_wren_a;
     logic uc_wren_b;
-    logic uc_valid_tiles; // TODO: HIGH if tiles_uart are valid
+    logic uc_valid_tiles;
     logic uc_done_load; // uart is done load
     logic uc_done_rb; // uart is done readback
 
@@ -109,7 +107,7 @@ module top_module
     logic [7:0] ac_k_cnt_d;
 
     // CLK counter signals
-    logic [15:0] clkc_count;
+    logic [31:0] clkc_count;
     logic clkc_rollover_flag; // NOT USED
 
     // SYNCHRONIZER FOR START SIGNAL
@@ -158,7 +156,6 @@ module top_module
     );
 
     // MEMORY ACCESS CONTROLL
-    // TODO: VERY MESSY SO NEEDS FIXING
     always_comb begin : mem_access_control
         // defaults: everything gets a value no matter what state its in
         mem_addr_a = '0;
@@ -389,7 +386,7 @@ module top_module
 
     // CLK COUNTER USED FOR BENCHMARKS
     warp_counter #(
-        .NUM_CNT_BITS(16) // 2 bytes for UART
+        .NUM_CNT_BITS(32) // 2 bytes for UART
     ) clk_cycle_counter (
         .clk          (CLK),
         .n_rst        (nRST),
